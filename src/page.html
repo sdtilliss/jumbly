@@ -1351,8 +1351,13 @@ const Duel = (() => {
     });
   }
 
+  function offline() {
+    if (HOSTED || navigator.onLine !== false) return false;
+    openSheet({ title: 'You are offline', body: 'Duels need an internet connection. Solo play works anywhere, including in airplane mode.', actions: [{ key: null, label: 'OK', primary: true }] });
+    return true;
+  }
   async function create() {
-    if (D.on) return;
+    if (D.on || offline()) return;
     toast('Opening a room', 9000);
     const t = await transport();
     if (!t) { toast('', 1); return unavailable(); }
@@ -1368,6 +1373,7 @@ const Duel = (() => {
     code = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     if (code.length !== 5) { toast('Room codes are 5 letters and digits.'); return; }
     if (D.on) { if (D.code === code) return; leave(true); }
+    if (offline()) { sess.set('duel', null); setHash(''); return; }
     toast(saved ? 'Rejoining room ' + code.toUpperCase() : 'Joining room ' + code.toUpperCase(), 9000);
     const t = await transport();
     if (!t) { toast('', 1); sess.set('duel', null); return unavailable(); }
@@ -1703,6 +1709,10 @@ const saved = sess.get('duel', null), linked = hashCode();
 if (saved && saved.code && saved.me && (!linked || linked === saved.code) && Date.now() - saved.t < 20 * 60000) Duel.resume(saved);
 else if (linked) Duel.join(linked);
 transport().then(t => { if (t && t.onAdverts) t.onAdverts(paintOpen); });
+
+if (!HOSTED && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !QS.has('nosw')) {
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 
 window.__ww = { Core, G, S, Duel };
 })();

@@ -36,6 +36,15 @@ node test/serve.mjs 8080
   `Qu` is one tile.
 - **Words**: the ENABLE list (public domain), 3–16 letters, about 170,000 words.
 
+## Offline and home screen
+
+The `site/` copy installs to a phone's home screen (manifest, icons, standalone display) and plays
+solo with no connection. A service worker (`src/sw.js`, versioned by the build) stores the page,
+word list, fonts and icons on the first visit and serves them from then on. Fonts are self-hosted
+(SIL Open Font License, see `site/fonts/`) so nothing is fetched from other sites. After a new
+deploy, the next online launch downloads the update in the background and the launch after that
+uses it. Duels need a connection and say so when offline.
+
 ## Live duels
 
 Each player publishes one small state object to a shared room; everyone in the room sees
@@ -72,6 +81,14 @@ node test/duel.mjs
 
 ```bash
 node test/extras.mjs
+```
+
+```bash
+node test/offline.mjs
+```
+
+```bash
+node test/update.mjs
 ```
 
 `WW_NET=room node test/duel.mjs` runs the duel against a stand-in for the claude.ai room API, and

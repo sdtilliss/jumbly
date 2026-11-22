@@ -5,8 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Jumbly: swipe words out of a grid of letters. Solo or live head-to-head.">
 <title>Jumbly</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jumbly">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E7EBF5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1130" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url(fonts/bricolage-grotesque.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url(fonts/instrument-sans.woff2) format("woff2"); }
+:root { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+</style>
 </head>
 <body>
 <style>
@@ -1513,8 +1526,13 @@ const Duel = (() => {
     });
   }
 
+  function offline() {
+    if (HOSTED || navigator.onLine !== false) return false;
+    openSheet({ title: 'You are offline', body: 'Duels need an internet connection. Solo play works anywhere, including in airplane mode.', actions: [{ key: null, label: 'OK', primary: true }] });
+    return true;
+  }
   async function create() {
-    if (D.on) return;
+    if (D.on || offline()) return;
     toast('Opening a room', 9000);
     const t = await transport();
     if (!t) { toast('', 1); return unavailable(); }
@@ -1530,6 +1548,7 @@ const Duel = (() => {
     code = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     if (code.length !== 5) { toast('Room codes are 5 letters and digits.'); return; }
     if (D.on) { if (D.code === code) return; leave(true); }
+    if (offline()) { sess.set('duel', null); setHash(''); return; }
     toast(saved ? 'Rejoining room ' + code.toUpperCase() : 'Joining room ' + code.toUpperCase(), 9000);
     const t = await transport();
     if (!t) { toast('', 1); sess.set('duel', null); return unavailable(); }
@@ -1865,6 +1884,10 @@ const saved = sess.get('duel', null), linked = hashCode();
 if (saved && saved.code && saved.me && (!linked || linked === saved.code) && Date.now() - saved.t < 20 * 60000) Duel.resume(saved);
 else if (linked) Duel.join(linked);
 transport().then(t => { if (t && t.onAdverts) t.onAdverts(paintOpen); });
+
+if (!HOSTED && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !QS.has('nosw')) {
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 
 window.__ww = { Core, G, S, Duel };
 })();
