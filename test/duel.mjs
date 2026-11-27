@@ -91,6 +91,7 @@ try {
   const sub = async (p, id) => p.$eval(id, e => e.firstChild.textContent + ' · ' + e.querySelector('small').textContent);
   check(await sub(host, '#sYou') === `${2 * sum(onlyHost)} pts · ${plural(onlyHost.length)}` && await sub(host, '#sBoth') === `${sum(shared)} pts each · ${plural(shared.length)}` && await sub(host, '#sThem') === `${2 * sum(onlyGuest)} pts · ${plural(onlyGuest.length)}`, 'each column shows its own points and word count');
   check(2 * sum(onlyHost) + sum(shared) === rh.you, 'column totals add up to the score at the top');
+  check(await host.textContent('#tYouN') === plural(shared.length + onlyHost.length) && await host.textContent('#tThemN') === plural(shared.length + onlyGuest.length), 'score boxes show each player\'s total word count');
   check(rh.title === 'You win' && rg.title === 'Hostess wins', 'winner named on both sides');
   check(rh.cb.sort().join() === shared.map(x => x.w).sort().join() && rh.cy.sort().join() === onlyHost.map(x => x.w).sort().join() && rh.ct.join() === onlyGuest[0].w, 'words sorted into only-you / both / only-them');
   if (shots) { await host.screenshot({ path: shots + '/duel-results-host.png' }); await guest.screenshot({ path: shots + '/duel-results-guest.png' }); }

@@ -271,6 +271,7 @@ h1, h2, h3, p { margin: 0; }
 .tally .t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink2); }
 .tally .t span { max-width: 100%; font-size: 14px; }
 .tally .t b { font: 800 34px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tally .t small { font: 600 13px/1.2 var(--f-body); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .tally .you b { color: var(--you); }
 .tally .them b { color: var(--them); }
 .tally .t.win { box-shadow: inset 0 0 0 3px var(--thread); }
@@ -445,8 +446,8 @@ h1, h2, h3, p { margin: 0; }
       <h1 class="res-title" id="resTitle"></h1>
     </div>
     <div class="tally" id="tally" hidden>
-      <div class="t you" id="tYouBox"><span>You</span><b id="tYou">0</b></div>
-      <div class="t them" id="tThemBox"><span id="tThemName">Friend</span><b id="tThem">0</b></div>
+      <div class="t you" id="tYouBox"><span>You</span><b id="tYou">0</b><small id="tYouN">0 words</small></div>
+      <div class="t them" id="tThemBox"><span id="tThemName">Friend</span><b id="tThem">0</b><small id="tThemN">0 words</small></div>
     </div>
     <div class="stats" id="stats" hidden>
       <div class="stat"><span class="label">Points</span><b id="stScore">0</b></div>
@@ -1268,6 +1269,7 @@ const Res = (() => {
     };
     paintSub();
     tY.textContent = tT.textContent = '0';
+    $('#tYouN').textContent = $('#tThemN').textContent = plural(0, 'word');
     $('#tYouBox').classList.remove('win'); $('#tThemBox').classList.remove('win');
     $('#missed').hidden = true;
     $('#resStatus').textContent = o.pending ? 'Collecting both word lists.' : '';
@@ -1277,7 +1279,7 @@ const Res = (() => {
 
     const mine = new Set(o.mine), theirs = new Set(o.theirs);
     const all = [...new Set([...mine, ...theirs])].sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
-    let sy = 0, st = 0;
+    let sy = 0, st = 0, ny = 0, nt = 0;
     const steps = all.map(w => () => {
       const base = Core.points(w.length), me = mine.has(w), them = theirs.has(w), both = me && them;
       const li = document.createElement('li'), sp = document.createElement('span'), sm = document.createElement('small');
@@ -1290,7 +1292,10 @@ const Res = (() => {
       paintSub();
       if (me) sy += both ? base : base * 2;
       if (them) st += both ? base : base * 2;
+      if (me) ny++;
+      if (them) nt++;
       tY.textContent = sy; tT.textContent = st;
+      $('#tYouN').textContent = plural(ny, 'word'); $('#tThemN').textContent = plural(nt, 'word');
     });
     const done = () => {
       skip = null;
