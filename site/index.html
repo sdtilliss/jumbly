@@ -267,19 +267,27 @@ h1, h2, h3, p { margin: 0; }
 .res-head { display: grid; gap: 6px; }
 .res-title { font: 800 40px/1.02 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
 .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tally .t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tally .t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
 .tally .t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink2); }
+.tally .t span { max-width: 100%; font-size: 14px; }
 .tally .t b { font: 800 34px/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .tally .you b { color: var(--you); }
 .tally .them b { color: var(--them); }
 .tally .t.win { box-shadow: inset 0 0 0 3px var(--thread); }
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; cursor: pointer; }
-.col h3 { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 8px; font: 600 11px/1.2 var(--f-body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); }
+.col h3 { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 2px; font: 600 11px/1.2 var(--f-body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); }
 .col h3 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .col h3 em { font-style: normal; color: var(--ink2); }
+.col .sub { min-height: 2.6em; margin-bottom: 8px; font: 700 15px/1.3 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; }
+.col.you .sub { color: var(--you); }
+.col.them .sub { color: var(--them); }
+.col .sub small { display: block; font: 600 12px/1.3 var(--f-body); color: var(--ink3); }
+#results .tally { position: sticky; top: -4px; z-index: 2; padding-block: 8px; margin-block: -8px; background: var(--bg); }
 .col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.col li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; min-width: 0; padding: 7px 8px; border-radius: 8px; background: var(--card); font: 700 13px/1.1 var(--f-display); letter-spacing: .02em; text-transform: uppercase; animation: chipIn .22s ease-out; }
-.col li span { min-width: 0; overflow-wrap: anywhere; }
+.col li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 4px; min-width: 0; padding: 7px 8px; border-radius: 8px; background: var(--card); font: 700 13px/1.1 var(--f-display); letter-spacing: .02em; text-transform: uppercase; animation: chipIn .22s ease-out; }
+.col li span { white-space: nowrap; }
+.col li.lg { font-size: 11px; letter-spacing: 0; }
+.col li.xl { font-size: 9.5px; letter-spacing: 0; }
 .col li small { flex: none; font: 700 11px/1 var(--f-body); letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .col.you li { background: var(--you-soft); }
 .col.you li small { color: var(--you); }
@@ -447,9 +455,9 @@ h1, h2, h3, p { margin: 0; }
       <div class="stat"><span class="label">Best</span><b id="stBest">0</b></div>
     </div>
     <div class="cols" id="cols" hidden>
-      <div class="col you"><h3><span>Only you</span><em>×2</em></h3><ul id="cYou"></ul></div>
-      <div class="col both"><h3><span>Both</span></h3><ul id="cBoth"></ul></div>
-      <div class="col them"><h3><span id="cThemName">Only them</span><em>×2</em></h3><ul id="cThem"></ul></div>
+      <div class="col you"><h3><span>Only you</span><em>×2</em></h3><p class="sub" id="sYou"></p><ul id="cYou"></ul></div>
+      <div class="col both"><h3><span>Both</span></h3><p class="sub" id="sBoth"></p><ul id="cBoth"></ul></div>
+      <div class="col them"><h3><span id="cThemName">Only them</span><em>×2</em></h3><p class="sub" id="sThem"></p><ul id="cThem"></ul></div>
     </div>
     <div class="chips" id="soloList" hidden></div>
     <details class="missed" id="missed" hidden>
@@ -1250,6 +1258,15 @@ const Res = (() => {
     $('#cThemName').textContent = 'Only ' + o.opp;
     const uY = $('#cYou'), uB = $('#cBoth'), uT = $('#cThem'), tY = $('#tYou'), tT = $('#tThem');
     uY.innerHTML = uB.innerHTML = uT.innerHTML = '';
+    const sub = { you: [0, 0], both: [0, 0], them: [0, 0] };
+    const paintSub = () => {
+      for (const [k, id, each] of [['you', '#sYou', ''], ['both', '#sBoth', ' each'], ['them', '#sThem', '']]) {
+        const [n, p] = sub[k], el = $(id);
+        el.textContent = p + ' pts' + each;
+        const sm = document.createElement('small'); sm.textContent = plural(n, 'word'); el.appendChild(sm);
+      }
+    };
+    paintSub();
     tY.textContent = tT.textContent = '0';
     $('#tYouBox').classList.remove('win'); $('#tThemBox').classList.remove('win');
     $('#missed').hidden = true;
@@ -1265,8 +1282,12 @@ const Res = (() => {
       const base = Core.points(w.length), me = mine.has(w), them = theirs.has(w), both = me && them;
       const li = document.createElement('li'), sp = document.createElement('span'), sm = document.createElement('small');
       sp.textContent = w; sm.textContent = '+' + (both ? base : base * 2);
+      if (w.length >= 11) li.className = 'xl'; else if (w.length >= 9) li.className = 'lg';
       li.append(sp, sm);
       (both ? uB : me ? uY : uT).appendChild(li);
+      const k = both ? 'both' : me ? 'you' : 'them';
+      sub[k][0]++; sub[k][1] += both ? base : base * 2;
+      paintSub();
       if (me) sy += both ? base : base * 2;
       if (them) st += both ? base : base * 2;
       tY.textContent = sy; tT.textContent = st;

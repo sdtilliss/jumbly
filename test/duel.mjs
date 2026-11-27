@@ -4,6 +4,7 @@ import { start, fonts, check, sleep, live, state, words, swipe, devices } from '
 import { readFileSync } from 'node:fs';
 const shots = process.env.WW_SHOTS || '', NET = process.env.WW_NET || 'local';
 const pts = n => n - 2;
+const plural = n => n + ' word' + (n === 1 ? '' : 's');
 const t = await start();
 try {
   const qs = NET === 'relay' ? `?secs=14&broker=${encodeURIComponent(process.env.WW_BROKER)}` : NET === 'room' ? '?secs=14' : '?secs=14&net=local';
@@ -87,6 +88,9 @@ try {
   const rh = await read(host), rg = await read(guest);
   check(rh.you === expHost && rh.them === expGuest, `host tally ${rh.you}-${rh.them} (shared at face value, unique doubled)`);
   check(rg.you === expGuest && rg.them === expHost, `guest tally ${rg.you}-${rg.them} mirrors it`);
+  const sub = async (p, id) => p.$eval(id, e => e.firstChild.textContent + ' · ' + e.querySelector('small').textContent);
+  check(await sub(host, '#sYou') === `${2 * sum(onlyHost)} pts · ${plural(onlyHost.length)}` && await sub(host, '#sBoth') === `${sum(shared)} pts each · ${plural(shared.length)}` && await sub(host, '#sThem') === `${2 * sum(onlyGuest)} pts · ${plural(onlyGuest.length)}`, 'each column shows its own points and word count');
+  check(2 * sum(onlyHost) + sum(shared) === rh.you, 'column totals add up to the score at the top');
   check(rh.title === 'You win' && rg.title === 'Hostess wins', 'winner named on both sides');
   check(rh.cb.sort().join() === shared.map(x => x.w).sort().join() && rh.cy.sort().join() === onlyHost.map(x => x.w).sort().join() && rh.ct.join() === onlyGuest[0].w, 'words sorted into only-you / both / only-them');
   if (shots) { await host.screenshot({ path: shots + '/duel-results-host.png' }); await guest.screenshot({ path: shots + '/duel-results-guest.png' }); }

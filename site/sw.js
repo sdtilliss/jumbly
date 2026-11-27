@@ -2,7 +2,7 @@
    Everything the game needs is stored on install, then served from the store, so it plays with no
    connection. A new deploy changes VERSION, which makes the browser fetch the new files in the
    background; they are used from the next launch. */
-const VERSION = '32e470471fdd';
+const VERSION = '8b86b1939117';
 const FILES = ["./","words.js","manifest.webmanifest","fonts/bricolage-grotesque.woff2","fonts/instrument-sans.woff2","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 const STORE = 'jumbly-' + VERSION;
 
