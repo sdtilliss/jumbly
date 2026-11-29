@@ -46,8 +46,8 @@ try {
   const pts = []; for (const i of w2.p) pts.push(await center(page, i));
   await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down();
   for (let k = 1; k < pts.length; k++) await page.mouse.move(pts[k].x, pts[k].y, { steps: 3 });
-  check(await page.evaluate(() => document.querySelector('#board').dataset.st) === 'good' && (await page.textContent('#word')).toLowerCase() === w2.w, `"${w2.w}" shows as valid before release`);
-  check((await page.textContent('#wtag')) === '+2', 'points preview shown');
+  check((await page.textContent('#word')).toLowerCase() === w2.w, `"${w2.w}" spelled out while swiping`);
+  check(await page.evaluate(() => !document.querySelector('#board').dataset.st && !document.querySelector('#wordbar').dataset.st) && (await page.textContent('#wtag')) === '', 'no valid/invalid hint or points until release');
   // backtrack one tile
   await page.mouse.move(pts[pts.length - 2].x, pts[pts.length - 2].y, { steps: 3 });
   check((await page.textContent('#word')).length === w2.w.length - (w2.w.endsWith('qu') ? 2 : 1), 'sliding back removes the last letter');

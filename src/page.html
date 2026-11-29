@@ -745,12 +745,11 @@ function verdict(w, st, tag, anim) {
 function setCount() { el.fcount.textContent = plural(G.found.length, 'word'); }
 
 function afterPath(grew) {
+  // Only the letters show while a word is being built; whether it counts is revealed on release.
   const w = Core.wordOf(G.board, path);
-  let st = '';
-  if (w.length >= MIN_LEN) st = G.foundSet.has(w) ? 'dup' : Core.isWord(w) ? 'good' : '';
-  el.board.dataset.st = st;
+  el.board.dataset.st = '';
   drawThread();
-  setWord(w, st, st === 'good' ? '+' + Core.points(w.length) : st === 'dup' ? 'found' : '');
+  setWord(w, '', '');
   if (grew) { Snd.tick(path.length); buzz(5); }
 }
 function setPath(p) {
